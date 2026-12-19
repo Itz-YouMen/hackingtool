@@ -5,6 +5,7 @@
 <title>GHOSTLINE // Intrusion Console</title>
 <meta name="claude:search" content="A fictional movie-prop hacking console. Pick a module (location tracking, smartphone, CCTV, computer, account) and run a scripted fake intrusion with scrolling logs, radar map, camera feeds and password decoding. Looks like a Hollywood hacker terminal; nothing real happens.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#02080a"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GHOSTLINE"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
 :root{--bg:#02080a;--panel:#06141a;--line:#0f4a52;--g:#27ff9a;--c:#2ee6ff;--r:#ff3b4e;--dim:#4f8a8f;--t:#bffcf0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
@@ -72,7 +73,7 @@ footer{grid-column:1/4;display:flex;justify-content:space-between;align-items:ce
  <header class="p"><div class="logo">GHOSTLINE<small>INTRUSION SUITE v9.4 // PROP</small></div><div id="clock"></div></header>
  <nav class="p" id="nav"></nav>
  <section id="main" class="p">
-  <div class="p ctl"><label id="lab">TARGET</label><input id="tg" autocomplete="off" spellcheck="false"><button class="go" id="run">EXECUTE</button><button class="mini" id="ab">ABORT</button><button class="mini" id="au">AUTO DEMO</button><button class="mini on" id="sn">SOUND ON</button><button class="mini" id="al">DANGER ALARM</button><button class="mini" id="fs">FULLSCREEN</button></div>
+  <div class="p ctl"><label id="lab">TARGET</label><input id="tg" autocomplete="off" spellcheck="false"><button class="go" id="run">EXECUTE</button><button class="mini" id="ab">ABORT</button><button class="mini" id="au">AUTO DEMO</button><button class="mini on" id="sn">SOUND ON</button><button class="mini" id="al">DANGER ALARM</button><button class="mini" id="fs">FULLSCREEN</button><button class="mini" id="ins" style="display:none">INSTALL APP</button></div>
   <div class="p" id="stage"><h3 id="stt"></h3><canvas id="cv"></canvas><div id="bar"><b></b></div><div id="acts"></div><div id="viewer"><h4><span id="vt"></span><button id="vx">[X CLOSE]</button></h4><div id="vb"></div></div></div>
   <div class="p"><h3>SYSTEM LOG</h3><div id="log"></div></div>
  </section>
@@ -208,6 +209,12 @@ $('#sn').onclick=e=>{snd=!snd;e.target.textContent=snd?'SOUND ON':'SOUND OFF';e.
 $('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 $('#au').onclick=async()=>{if(busy)return;for(const k in MODS){cur=k;sel();await sleep(400);await run();if($('#st').textContent.includes('ABORTED'))break;await sleep(500);const a=ACT[k][0];busy=true;for(const s of a[1])await type(s,'in');busy=false;a[2]();await sleep(2200);$('#viewer').style.display='none'}};
 nav();sel();fit();draw();
+</script>
+<script>
+if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+let dp;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;document.getElementById('ins').style.display=''});
+document.getElementById('ins').onclick=async()=>{if(dp){dp.prompt();await dp.userChoice;dp=null;document.getElementById('ins').style.display='none'}};
+addEventListener('appinstalled',()=>{document.getElementById('ins').style.display='none'});
 </script>
 </body>
 </html>
