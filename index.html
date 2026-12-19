@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GHOSTLINE // Intrusion Console</title>
+<meta name="claude:search" content="A fictional movie-prop hacking console. Pick a module (location tracking, smartphone, CCTV, computer, account) and run a scripted fake intrusion with scrolling logs, radar map, camera feeds and password decoding. Looks like a Hollywood hacker terminal; nothing real happens.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#02080a;--panel:#06141a;--line:#0f4a52;--g:#27ff9a;--c:#2ee6ff;--r:#ff3b4e;--dim:#4f8a8f;--t:#bffcf0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;height:100%;background:var(--bg);color:var(--t);font:13px/1.45 "Share Tech Mono","Courier New",monospace;overflow:hidden}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);z-index:9}
+#app{display:grid;grid-template-columns:210px 1fr 270px;grid-template-rows:46px 1fr 28px;height:100%;gap:6px;padding:6px}
+.p{background:var(--panel);border:1px solid var(--line);position:relative;min-height:0;overflow:hidden}
+.p>h3{margin:0;padding:5px 10px;font-weight:400;font-size:12px;color:var(--c);border-bottom:1px solid var(--line);letter-spacing:.14em}
+header{grid-column:1/4;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{font-family:"Orbitron","Share Tech Mono",monospace;font-size:20px;letter-spacing:.3em;color:var(--g);text-shadow:0 0 10px var(--g)}
+.logo small{color:var(--dim);font-size:11px;letter-spacing:.1em;margin-left:12px}
+#clock{color:var(--c)}
+nav{display:flex;flex-direction:column}
+nav button{all:unset;cursor:pointer;padding:12px 12px;border-bottom:1px solid #0b2f35;color:var(--dim);display:flex;gap:10px;align-items:center}
+nav button:hover,nav button:focus-visible{background:#0a2a30;color:var(--t)}
+nav button.on{color:var(--g);background:#09262a;box-shadow:inset 3px 0 var(--g)}
+nav i{font-style:normal;width:18px;text-align:center}
+.side{padding:10px;font-size:11px;color:var(--dim);border-top:1px solid var(--line);margin-top:auto}
+#main{display:grid;grid-template-rows:auto 1fr 150px;gap:6px;background:none;border:0}
+.ctl{display:flex;gap:8px;padding:8px;align-items:center;flex-wrap:wrap}
+.ctl label{color:var(--dim)}
+input{background:#031014;border:1px solid var(--line);color:var(--g);padding:7px 9px;font:inherit;min-width:0;flex:1}
+input:focus{outline:1px solid var(--g)}
+.go{all:unset;cursor:pointer;background:var(--g);color:#012;padding:7px 18px;font-weight:700;letter-spacing:.1em}
+.go:hover,.go:focus-visible{background:#fff}
+.go:disabled{opacity:.4;cursor:wait}
+#stage{display:flex;flex-direction:column}
+canvas{display:block;width:100%;flex:1;min-height:0}
+#bar{height:5px;background:#031014}#bar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--g));box-shadow:0 0 8px var(--g)}
+#log{padding:6px 10px;overflow:auto;height:calc(100% - 28px);font-size:12px}
+#log div{white-space:pre-wrap}
+.ok{color:var(--g)}.er{color:var(--r)}.in{color:var(--c)}
+#hex{padding:8px;color:#1b6a6e;font-size:11px;word-break:break-all;height:calc(100% - 28px);overflow:hidden}
+.meter{padding:8px 10px;display:grid;gap:7px}
+.meter div{display:grid;grid-template-columns:70px 1fr 36px;gap:6px;align-items:center;font-size:11px}
+.meter span.b{height:6px;background:#031014;border:1px solid var(--line)}.meter span.b b{display:block;height:100%;background:var(--c);width:30%;transition:width .5s}
+footer{grid-column:1/4;display:flex;justify-content:space-between;align-items:center;padding:0 12px;color:var(--dim);font-size:11px}
+#overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:20;background:rgba(0,10,8,.55);pointer-events:none}
+#overlay div{font:700 clamp(28px,7vw,76px)/1 "Orbitron",monospace;letter-spacing:.14em;padding:.25em .6em;border:4px solid;text-shadow:0 0 22px currentColor;animation:bl .35s steps(2) 6}
+#overlay.ok div{color:var(--g)}#overlay.er div{color:var(--r)}
+@keyframes bl{50%{opacity:.25}}
+@media(max-width:860px){#app{grid-template-columns:1fr;grid-template-rows:46px auto 1fr 28px}header{grid-column:1}footer{grid-column:1}nav{flex-direction:row;overflow-x:auto}nav button{white-space:nowrap}.side,#right,.logo small{display:none}#main{grid-template-rows:auto 1fr 130px}}
+@media(prefers-reduced-motion:reduce){#overlay div{animation:none}}
+#acts{display:flex;gap:6px;flex-wrap:wrap;padding:6px;border-top:1px solid var(--line)}
+#acts:empty{display:none}
+#acts button,.mini{all:unset;cursor:pointer;border:1px solid var(--c);color:var(--c);padding:5px 10px;font-size:12px;letter-spacing:.06em}
+#acts button:hover,.mini:hover,#acts button:focus-visible,.mini:focus-visible{background:var(--c);color:#012}
+.mini.on{background:var(--g);border-color:var(--g);color:#012}
+#viewer{position:absolute;inset:28px 8px 40px;background:rgba(2,12,14,.97);border:1px solid var(--g);display:none;flex-direction:column;z-index:5}
+#viewer h4{margin:0;padding:6px 10px;color:var(--g);font-weight:400;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+#viewer h4 button{all:unset;cursor:pointer;color:var(--r)}
+#vb{padding:10px;overflow:auto;flex:1}
+#vb pre{margin:0;white-space:pre-wrap}
+.msg{margin:6px 0;padding:6px 9px;border-left:3px solid var(--c);background:#071c22;max-width:80%}.msg.me{margin-left:auto;border-color:var(--g)}
+.feed{height:100%;min-height:160px;background:repeating-linear-gradient(0deg,#0a2a1a 0 2px,#041a10 2px 4px);position:relative;animation:fd .15s steps(2) infinite}
+.feed::after{content:"● LIVE";position:absolute;left:10px;top:8px;color:var(--r)}
+@keyframes fd{50%{background-position:0 3px}}
+.tl{color:var(--g)}
+#ti{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app">
+ <header class="p"><div class="logo">GHOSTLINE<small>INTRUSION SUITE v9.4 // PROP</small></div><div id="clock"></div></header>
+ <nav class="p" id="nav"></nav>
+ <section id="main" class="p">
+  <div class="p ctl"><label id="lab">TARGET</label><input id="tg" autocomplete="off" spellcheck="false"><button class="go" id="run">EXECUTE</button><button class="mini" id="ab">ABORT</button><button class="mini" id="au">AUTO DEMO</button><button class="mini on" id="sn">SOUND ON</button><button class="mini" id="al">DANGER ALARM</button><button class="mini" id="fs">FULLSCREEN</button></div>
+  <div class="p" id="stage"><h3 id="stt"></h3><canvas id="cv"></canvas><div id="bar"><b></b></div><div id="acts"></div><div id="viewer"><h4><span id="vt"></span><button id="vx">[X CLOSE]</button></h4><div id="vb"></div></div></div>
+  <div class="p"><h3>SYSTEM LOG</h3><div id="log"></div></div>
+ </section>
+ <aside id="right" style="display:grid;grid-template-rows:auto 1fr;gap:6px">
+  <div class="p"><h3>NODE STATUS</h3><div class="meter" id="mt"></div></div>
+  <div class="p"><h3>PACKET STREAM</h3><div id="hex"></div></div>
+ </aside>
+ <footer class="p"><span>SIMULATED INTERFACE · NO REAL SYSTEMS ARE ACCESSED</span><span id="st">STATUS: IDLE</span></footer>
+</div>
+<div id="overlay"><div></div></div>
+<script>
+const $=s=>document.querySelector(s),sleep=ms=>new Promise(r=>setTimeout(r,ms)),rnd=(a,b)=>Math.random()*(b-a)+a|0;
+const MODS={
+ loc:{ic:'◎',n:'LOCATION TRACKER',ph:'+234 80X XXX XXXX',lab:'TARGET NUMBER',res:'TARGET LOCKED',steps:[
+  'Resolving carrier gateway...','Spoofing IMSI catcher on cell tower #4471...','Triangulating signal from 3 towers...','Decrypting GPS handshake [AES-256]...','Bypassing location privacy shield...','Cross-referencing satellite uplink SAT-7...','Narrowing radius 12km → 900m → 14m...']},
+ ph:{ic:'▯',n:'SMARTPHONE BREACH',ph:'DEVICE ID / IMEI',lab:'DEVICE',res:'DEVICE OWNED',steps:[
+  'Sending crafted payload via baseband...','Escalating privileges to root...','Injecting remote shell daemon...','Dumping contacts and call log...','Mirroring camera and microphone...','Syncing message database...','Installing persistence module...']},
+ cam:{ic:'▣',n:'CCTV OVERRIDE',ph:'192.168.0.0/24',lab:'NETWORK RANGE',res:'FEEDS HIJACKED',steps:[
+  'Scanning subnet for RTSP streams...','Found 4 cameras, default credentials rejected...','Brute forcing admin panel...','Replaying cached frames to loop footage...','Disabling motion alerts...','Rerouting feeds to local relay...','Live feeds established...']},
+ pc:{ic:'▤',n:'COMPUTER INFILTRATION',ph:'HOST / IP ADDRESS',lab:'HOST',res:'ROOT ACCESS',steps:[
+  'Port sweep 1-65535...','Open: 22, 443, 3389...','Exploiting remote service CVE-FAKE-2026-0000...','Bypassing firewall rules...','Cloning admin token...','Mounting encrypted volume...','Indexing file system...']},
+ ac:{ic:'⚿',n:'ACCOUNT CRACKER',ph:'user@example.com',lab:'ACCOUNT',res:'ACCESS GRANTED',steps:[
+  'Locating credential hash dump...','Loading dictionary: 14,000,000 entries...','Running rainbow table lookup...','Bypassing two-factor challenge...','Cloning session cookie...','Hash collision found...','Decoding password...']}
+};
+let cur='loc',busy=false,prog=0,t=0,seed=[],abort=false,trace=8,snd=true,ov={},actx;
+const cv=$('#cv'),g=cv.getContext('2d');
+function fit(){const r=cv.getBoundingClientRect();cv.width=r.width*devicePixelRatio;cv.height=r.height*devicePixelRatio;g.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}
+addEventListener('resize',fit);
+function nav(){const n=$('#nav');n.innerHTML='';for(const k in MODS){const b=document.createElement('button');b.innerHTML=`<i>${MODS[k].ic}</i>${MODS[k].n}`;b.className=k==cur?'on':'';b.onclick=()=>{if(busy)return;cur=k;sel()};n.appendChild(b)}
+ const s=document.createElement('div');s.className='side';s.innerHTML='VPN CHAIN: 7 HOPS<br>TOR RELAY: ACTIVE<br>MAC: RANDOMIZED<br>TRACE RISK: LOW';n.appendChild(s)}
+function sel(){const m=MODS[cur];nav();$('#tg').value='';$('#tg').placeholder=m.ph;$('#lab').textContent=m.lab;$('#stt').textContent=m.n+' // STANDBY';prog=0;$('#bar b').style.width='0';seed=[];resetUI();log('Module loaded: '+m.n,'in')}
+function log(s,c=''){bp(c=='er'?140:c=='ok'?880:440,.04);const l=$('#log'),d=document.createElement('div');d.className=c;d.textContent='['+new Date().toTimeString().slice(0,8)+'] '+s;l.appendChild(d);l.scrollTop=1e9;while(l.children.length>80)l.firstChild.remove()}
+async function type(s,c){bp(520,.03);const l=$('#log'),d=document.createElement('div');d.className=c;l.appendChild(d);const p='['+new Date().toTimeString().slice(0,8)+'] ';for(let i=0;i<=s.length;i++){d.textContent=p+s.slice(0,i)+(i<s.length?'█':'');l.scrollTop=1e9;await sleep(14)}}
+function banner(txt,ok=true){ok?chime():alarm();const o=$('#overlay');o.className=ok?'ok':'er';o.firstElementChild.textContent=txt;o.style.display='flex';setTimeout(()=>o.style.display='none',2400)}
+async function run(){if(busy)return;const m=MODS[cur];const tg=$('#tg').value.trim()||m.ph;busy=true;$('#run').disabled=true;$('#st').textContent='STATUS: INTRUDING';seed=[];resetUI();trace=12;
+ $('#stt').textContent=m.n+' // ACTIVE';log('Target set: '+tg,'in');
+ for(let i=0;i<m.steps.length;i++){await type(m.steps[i],'');prog=(i+1)/m.steps.length;trace=Math.min(88,trace+rnd(6,14));$('#bar b').style.width=prog*100+'%';
+  if(i==2&&cur!='pc'){log('WARNING: countermeasure detected','er');banner('FIREWALL DETECTED',false);await sleep(1300);log('Countermeasure neutralised','ok')}
+  await sleep(rnd(250,600));if(abort){abort=false;log('ABORTED BY OPERATOR','er');$('#st').textContent='STATUS: ABORTED';busy=false;$('#run').disabled=false;return}}
+ $('#stt').textContent=m.n+' // '+m.res;log(m.res,'ok');banner(m.res);$('#st').textContent='STATUS: '+m.res;busy=false;$('#run').disabled=false;done=true;trace=20;showActs()}
+let done=false;
+$('#run').onclick=()=>{done=false;run()};
+$('#tg').addEventListener('keydown',e=>{if(e.key=='Enter')$('#run').click()});
+/* visuals */
+const CH='ABCDEFGHJKLMNPQRSTUVWXYZ0123456789@#$%&*';
+const pw='Gh0st!Line#26';
+function draw(){t++;const w=cv.clientWidth,h=cv.clientHeight;g.fillStyle='#02090c';g.fillRect(0,0,w,h);g.lineWidth=1;
+ const act=busy||done;
+ if(cur=='loc')vLoc(w,h,act);else if(cur=='ph')vPh(w,h,act);else if(cur=='cam')vCam(w,h,act);else if(cur=='pc')vPc(w,h,act);else vAc(w,h,act);extra(w,h);
+ requestAnimationFrame(draw)}
+function grid(w,h){g.strokeStyle='rgba(46,230,255,.12)';g.beginPath();for(let x=0;x<w;x+=30){g.moveTo(x,0);g.lineTo(x,h)}for(let y=0;y<h;y+=30){g.moveTo(0,y);g.lineTo(w,y)}g.stroke()}
+function txt(s,x,y,c='#27ff9a',sz=12,al='left'){g.fillStyle=c;g.font=sz+'px "Share Tech Mono",monospace';g.textAlign=al;g.fillText(s,x,y)}
+function vLoc(w,h,act){grid(w,h);
+ if(!seed.length)for(let i=0;i<160;i++)seed.push([Math.random(),Math.random()]);
+ g.fillStyle='rgba(39,255,154,.35)';for(const[p,q]of seed){const x=p*w,y=q*h;if(Math.sin(p*9)*Math.cos(q*7)+Math.sin(p*3+q*5)>0.2)g.fillRect(x,y,2,2)}
+ const cx=w*.58,cy=h*.55,R=Math.min(w,h)*.42*(1-(act?prog*.8:0));
+ if(act){g.strokeStyle='#2ee6ff';for(let i=0;i<3;i++){g.beginPath();g.arc(cx,cy,((t*1.4+i*50)%150)+4,0,7);g.globalAlpha=1-((t*1.4+i*50)%150)/150;g.stroke();g.globalAlpha=1}
+  g.strokeStyle=done?'#27ff9a':'#ff3b4e';g.beginPath();g.arc(cx,cy,Math.max(R,16),0,7);g.stroke();
+  g.beginPath();g.moveTo(cx-R-14,cy);g.lineTo(cx+R+14,cy);g.moveTo(cx,cy-R-14);g.lineTo(cx,cy+R+14);g.stroke();
+  for(const[a,b]of[[.12,.2],[.9,.15],[.2,.85]]){g.strokeStyle='rgba(46,230,255,.5)';g.beginPath();g.moveTo(a*w,b*h);g.lineTo(cx,cy);g.stroke();g.strokeRect(a*w-5,b*h-5,10,10)}
+  const la=(6.4549+Math.sin(t/40)*.0004*(1-prog)).toFixed(5),lo=(3.3841+Math.cos(t/33)*.0004*(1-prog)).toFixed(5);
+  txt('LAT '+(done?'6.45490':la),12,22,'#27ff9a',14);txt('LON '+(done?'3.38410':lo),12,40,'#27ff9a',14);
+  txt('ACCURACY ±'+(done?'3':Math.max(3,Math.round(R)))+' m',12,58,'#2ee6ff');
+  if(done)txt('● '+MODS.loc.res,cx+22,cy-22,'#27ff9a',14)}
+ else txt('AWAITING TARGET NUMBER',w/2,h/2,'#4f8a8f',14,'center')}
+function vPh(w,h,act){grid(w,h);const pw_=Math.min(150,w*.3),ph_=Math.min(h-30,300),x=w*.5-pw_/2-w*.12,y=h/2-ph_/2;
+ g.strokeStyle=done?'#27ff9a':'#2ee6ff';g.lineWidth=2;g.strokeRect(x,y,pw_,ph_);g.lineWidth=1;
+ if(act){g.save();g.beginPath();g.rect(x+3,y+3,pw_-6,ph_-6);g.clip();g.fillStyle='rgba(39,255,154,.8)';
+  for(let i=0;i<14;i++){const yy=y+((i*22+t*(1+prog))%ph_);g.globalAlpha=.7;g.fillRect(x+10,yy,rnd(20,pw_-20),5)}g.restore();g.globalAlpha=1;
+  const items=['CONTACTS','MESSAGES','PHOTOS','CALL LOG','MICROPHONE','CAMERA','GPS HISTORY','BANK APPS'];
+  items.forEach((s,i)=>{const on=prog>(i+1)/(items.length+1);const yy=40+i*26;const x0=w*.5+10;txt((on?'[✔] ':'[…] ')+s,x0,yy,on?'#27ff9a':'#4f8a8f',13)});
+  if(done)txt('ROOT SHELL: /system/bin/sh #',w*.5+10,270,'#2ee6ff',13)}
+ else txt('AWAITING DEVICE',w/2,h/2,'#4f8a8f',14,'center')}
+function vCam(w,h,act){const cw=(w-30)/2,ch=(h-30)/2;
+ for(let i=0;i<4;i++){const x=10+(i%2)*(cw+10),y=10+(i>>1)*(ch+10);
+  g.fillStyle='#04100f';g.fillRect(x,y,cw,ch);g.strokeStyle='#0f4a52';g.strokeRect(x,y,cw,ch);
+  const live=act&&prog>.45+i*.1||done;
+  if(live){g.save();g.beginPath();g.rect(x,y,cw,ch);g.clip();
+   for(let k=0;k<70;k++){g.fillStyle='rgba(120,255,200,'+Math.random()*.15+')';g.fillRect(x+Math.random()*cw,y+Math.random()*ch,3,1)}
+   g.strokeStyle='rgba(39,255,154,.35)';g.strokeRect(x+cw*.1+Math.sin(t/30+i)*cw*.3+cw*.3,y+ch*.4,28,ch*.4);
+   g.fillStyle='rgba(39,255,154,.1)';g.fillRect(x,y+((t*2+i*40)%ch),cw,2);g.restore();
+   txt('● REC',x+8,y+16,'#ff3b4e',11);txt('CAM 0'+(i+1)+'  '+new Date().toTimeString().slice(0,8),x+8,y+ch-8,'#27ff9a',11)}
+  else{txt(act?'BYPASSING...':'NO SIGNAL',x+cw/2,y+ch/2,act?'#2ee6ff':'#4f8a8f',12,'center');
+   if(act){g.fillStyle='#2ee6ff';g.fillRect(x+10,y+ch/2+14,(cw-20)*Math.min(1,prog*2.2),3)}}}}
+function vPc(w,h,act){grid(w,h);
+ const f=['/root','  /etc/shadow','  /home/admin','    finance_2026.xlsx','    passwords.kdbx','    project_X.zip','/var/log','/mnt/secure','  backup.img','  keys.pem'];
+ if(!act){txt('AWAITING HOST',w/2,h/2,'#4f8a8f',14,'center');return}
+ const n=Math.floor(prog*f.length*(done?1.2:1));f.slice(0,n).forEach((s,i)=>txt(s,16,26+i*20,s.trim()[0]=='/'?'#2ee6ff':'#27ff9a',13));
+ txt('PORTS',w*.55,26,'#2ee6ff',13);[22,80,443,3389,8080].forEach((p,i)=>txt(p+(prog>(i+1)/6?'  OPEN':'  scan'),w*.55,48+i*18,prog>(i+1)/6?'#27ff9a':'#4f8a8f',12));
+ g.strokeStyle='#27ff9a';g.strokeRect(w*.55,170,Math.min(180,w*.35),12);g.fillStyle='#27ff9a';g.fillRect(w*.55,170,Math.min(180,w*.35)*prog,12);
+ if(done)txt('UID=0(root)  SHELL OPEN',w*.55,210,'#27ff9a',13)}
+function vAc(w,h,act){grid(w,h);
+ if(!act){txt('AWAITING ACCOUNT',w/2,h/2,'#4f8a8f',14,'center');return}
+ const cx=w/2,y=h*.42,fix=Math.floor(prog*pw.length);let s='';
+ for(let i=0;i<pw.length;i++)s+=i<fix||done?pw[i]:CH[rnd(0,CH.length)];
+ txt('PASSWORD',cx,y-34,'#4f8a8f',12,'center');
+ txt(s.split('').join(' '),cx,y,done?'#27ff9a':'#2ee6ff',Math.min(30,w/22),'center');
+ txt(Math.floor(prog*14e6).toLocaleString()+' / 14,000,000 attempts',cx,y+36,'#4f8a8f',12,'center');
+ txt('2FA: '+(prog>.6?'BYPASSED':'PENDING'),cx,y+58,prog>.6?'#27ff9a':'#ff3b4e',12,'center')}
+/* side widgets */
+const mt=$('#mt');['CPU','NET','MEM','CRYPT','TRACE'].forEach(n=>{mt.insertAdjacentHTML('beforeend',`<div data-n="${n}"><span>${n}</span><span class="b"><b></b></span><span class="v"></span></div>`)});
+setInterval(()=>{if(!busy)trace=Math.max(6,trace-3);mt.querySelectorAll('div').forEach(d=>{const v=d.dataset.n=='TRACE'?Math.round(trace):rnd(busy?55:10,busy?99:40);d.querySelector('b').style.width=v+'%';d.querySelector('.v').textContent=v+'%'});
+ $('#clock').textContent=new Date().toISOString().replace('T',' ').slice(0,19)+' UTC';
+ let s='';for(let i=0;i<9;i++){let l='';for(let j=0;j<14;j++)l+=rnd(0,255).toString(16).padStart(2,'0')+' ';s+=l+'<br>'}$('#hex').innerHTML=s},350);
+addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||e.key.length>1||busy)return;log(Array.from({length:rnd(20,44)},()=>CH[rnd(0,CH.length)]).join('').toLowerCase(),'in')});
+function alarm(){for(let i=0;i<10;i++)setTimeout(()=>bp(i%2?620:940,.17,.09),i*190)}
+function chime(){[660,880,1320].forEach((f,i)=>setTimeout(()=>bp(f,.14,.06),i*110))}
+function bp(f,d,v=.03){if(!snd)return;try{actx=actx||new AudioContext();actx.resume();const o=actx.createOscillator(),a=actx.createGain();o.type='square';o.frequency.value=f;a.gain.value=v;o.connect(a);a.connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+const M=(t,me)=>`<div class="msg${me?' me':''}">${t}</div>`;
+function view(t,h){$('#vt').textContent=t;$('#vb').innerHTML=h;$('#viewer').style.display='flex'}
+$('#vx').onclick=()=>$('#viewer').style.display='none';
+function resetUI(){ov={};done=false;$('#acts').innerHTML='';$('#viewer').style.display='none'}
+function dl(){view('DOWNLOAD','<pre id="dls" class="tl"></pre>');const L=['finance_2026.xlsx','passwords.kdbx','project_X.zip','backup.img'];let i=0;const s=setInterval(()=>{const d=$('#dls');if(!d)return clearInterval(s);if(i>=L.length*10){clearInterval(s);d.textContent+='\nTRANSFER COMPLETE';return}d.textContent=L.map((f,k)=>f.padEnd(22,'.')+(k<Math.floor(i/10)?'100%':k==Math.floor(i/10)?(i%10)*10+'%':'0%')).join('\n');i++},120)}
+function term(){view('ROOT SHELL','<pre id="to" class="tl">root@target:~# </pre><input id="ti" autocomplete="off" spellcheck="false" placeholder="try: help">');const i=$('#ti');i.focus();i.onkeydown=e=>{if(e.key!='Enter')return;const c=i.value.trim(),o=$('#to'),P='root@target:~# ';const R={help:'commands: ls whoami id cat netstat clear',ls:'finance_2026.xlsx  passwords.kdbx  project_X.zip',whoami:'root',id:'uid=0(root) gid=0(root)',netstat:'tcp 0.0.0.0:443 LISTEN\ntcp 10.0.0.5:22 ESTABLISHED',cat:'[ENCRYPTED DATA 0x4f2a91...]'};if(c=='clear')o.textContent=P;else o.textContent+=c+'\n'+(R[c.split(' ')[0]]||'sh: '+c+': executed')+'\n'+P;i.value='';$('#vb').scrollTop=1e9}}
+const ACT={
+ loc:[['LIVE TRACK',['Subscribing to live position feed...'],()=>ov.trk=!ov.trk],['MOVEMENT HISTORY',['Pulling 30-day location log...','Plotting route...'],()=>{ov.hist=true;ov.trk=false}],['SEND PING',['Sending silent ping...'],()=>banner('PING ACKNOWLEDGED')],['EXPORT DOSSIER',['Compiling dossier...'],()=>view('DOSSIER','<pre class="tl">SUBJECT: UNKNOWN\nLAST SEEN: 6.45490, 3.38410\nSPEED: 0 km/h\nTOWER: LOS-4471\nCONFIDENCE: 97%</pre>')]],
+ ph:[['READ MESSAGES',['Decrypting message store...'],()=>view('MESSAGES',M('Are you home yet?')+M('Leaving now, 20 mins',1)+M('Did you get the package?')+M('Yes. Meet at the usual place.',1)+M('Delete this chat after.'))],['OPEN CAMERA',['Hijacking camera API...'],()=>view('FRONT CAMERA','<div class="feed"></div>')],['RECORD MIC',['Opening audio channel...'],()=>ov.mic=!ov.mic],['WIPE DEVICE',['Issuing remote wipe...','Overwriting storage...'],()=>banner('DEVICE WIPED',false)]],
+ cam:[['NIGHT VISION',['Switching sensors to IR...'],()=>ov.nv=!ov.nv],['LOOP FOOTAGE',['Recording 30s buffer...','Injecting loop...'],()=>ov.loop=!ov.loop],['ZOOM CAM 01',['Engaging optical zoom 8x...'],()=>ov.zoom=!ov.zoom],['DISABLE ALL',['Killing streams...'],()=>{ov.off=!ov.off;banner(ov.off?'CAMERAS OFFLINE':'CAMERAS RESTORED',!ov.off)}]],
+ pc:[['OPEN TERMINAL',['Spawning root shell...'],term],['DOWNLOAD FILES',['Opening transfer tunnel...'],dl],['WEBCAM',['Activating webcam...'],()=>view('WEBCAM','<div class="feed"></div>')],['LOCK USER OUT',['Revoking sessions...','Changing admin credentials...'],()=>banner('USER LOCKED OUT',false)]],
+ ac:[['VIEW INBOX',['Opening mailbox via cloned session...'],()=>view('INBOX',M('<b>Bank Alert</b> - Unusual sign-in detected')+M('<b>Boss</b> - Meeting moved to 9am')+M('<b>Unknown</b> - Package ready for pickup')+M('<b>Security</b> - Your password was changed'))],['CONTACTS',['Exporting address book...'],()=>view('CONTACTS','<pre class="tl">Alex M.   +234 800 000 0001\nJordan K. +234 800 000 0002\nSam T.    +234 800 000 0003\nMum       +234 800 000 0004</pre>')],['RESET PASSWORD',['Triggering recovery flow...','Intercepting reset code...'],()=>banner('PASSWORD RESET')],['LOG OUT ALL',['Terminating sessions...'],()=>banner('ALL DEVICES LOGGED OUT',false)]]};
+function showActs(){const b=$('#acts');b.innerHTML='';ACT[cur].forEach(a=>{const x=document.createElement('button');x.textContent=a[0];x.onclick=async()=>{if(busy)return;busy=true;for(const s of a[1]){await type(s,'in');await sleep(300)}busy=false;log(a[0]+' complete','ok');a[2]()};b.appendChild(x)})}
+function extra(w,h){
+ if(ov.trk||ov.hist){const cx=w*.58,cy=h*.55;
+  if(ov.hist){const P=[[-.4,.3],[-.3,-.1],[-.1,.15],[.1,-.25],[0,0]];g.strokeStyle='#ff3b4e';g.beginPath();P.forEach((p,i)=>{const x=cx+p[0]*w*.5,y=cy+p[1]*h*.6;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();P.forEach((p,i)=>{const x=cx+p[0]*w*.5,y=cy+p[1]*h*.6;g.fillStyle='#ff3b4e';g.fillRect(x-3,y-3,6,6);txt('T-'+(P.length-i)+'h',x+6,y-6,'#ff3b4e',11)})}
+  if(ov.trk){const x=cx+Math.sin(t/50)*50,y=cy+Math.cos(t/37)*30;g.fillStyle='#ff3b4e';g.beginPath();g.arc(x,y,5,0,7);g.fill();txt('LIVE '+(6.4549+Math.sin(t/50)*.0003).toFixed(5)+', '+(3.3841+Math.cos(t/37)*.0003).toFixed(5),12,76,'#ff3b4e',13)}}
+ if(ov.nv){g.fillStyle='rgba(0,255,70,.13)';g.fillRect(0,0,w,h)}
+ if(ov.loop&&t%60<40)txt('● FOOTAGE LOOP ACTIVE',w/2,18,'#2ee6ff',14,'center');
+ if(ov.zoom){g.fillStyle='rgba(2,9,12,.92)';g.fillRect(w*.2,h*.12,w*.6,h*.76);g.strokeStyle='#27ff9a';g.strokeRect(w*.2,h*.12,w*.6,h*.76);g.beginPath();g.moveTo(w/2-20,h/2);g.lineTo(w/2+20,h/2);g.moveTo(w/2,h/2-20);g.lineTo(w/2,h/2+20);g.stroke();txt('CAM 01  ZOOM 8x',w*.2+10,h*.12+18,'#27ff9a',13)}
+ if(ov.off){g.fillStyle='#000';g.fillRect(0,0,w,h);txt('ALL CAMERAS OFFLINE',w/2,h/2,'#ff3b4e',18,'center')}
+ if(ov.mic){g.strokeStyle='#27ff9a';g.beginPath();for(let x=0;x<w;x+=3){const y=h-40+Math.sin(x/6+t/3)*Math.random()*22;x?g.lineTo(x,y):g.moveTo(x,y)}g.stroke();txt('● MIC LIVE - RECORDING',12,h-70,'#ff3b4e',13)}}
+$('#ab').onclick=()=>{if(busy)abort=true};$('#al').onclick=alarm;
+$('#sn').onclick=e=>{snd=!snd;e.target.textContent=snd?'SOUND ON':'SOUND OFF';e.target.classList.toggle('on',snd);bp(660,.1)};
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+$('#au').onclick=async()=>{if(busy)return;for(const k in MODS){cur=k;sel();await sleep(400);await run();if($('#st').textContent.includes('ABORTED'))break;await sleep(500);const a=ACT[k][0];busy=true;for(const s of a[1])await type(s,'in');busy=false;a[2]();await sleep(2200);$('#viewer').style.display='none'}};
+nav();sel();fit();draw();
+</script>
+</body>
+</html>
